@@ -8,6 +8,8 @@ import (
 	"strings"
 )
 
+// 重构？将职责分离，清理main
+// 有没有更好的解决办法？
 func main() {
 	if len(os.Args) < 2 {
 		log.Fatalf("needs file path")
