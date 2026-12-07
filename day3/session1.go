@@ -24,12 +24,14 @@ func (d Grids) isInBox(x, y int) bool {
 func (g Grids) getAllSquare() int {
 	squareCount := 0
 	for i := 0; i < len(g.body); i++ {
-		// current index is not tree
 		x := i % g.width
 		y := i / g.width
+
+		// current index is not tree
 		if !g.isTreeIndex(x, y) {
 			continue
 		}
+
 		squareCount += g.caculateNextIndexs(x, y)
 	}
 	return squareCount
@@ -42,7 +44,7 @@ func (g Grids) caculateNextIndexs(x, y int) int {
 	nextX := x + j
 	nextY := y + j
 
-	for nextX < g.width && nextY < g.width {
+	for g.isInBox(nextX, nextY) {
 		if !g.isTreeIndex(nextX, nextY) {
 			j += 1
 			nextX = x + j
@@ -112,6 +114,7 @@ func getWidthMax(data []byte) int {
 	return widthMax
 }
 
+// TODO: 过多的 append 可能导致性能浪费
 func transAllPointToBool(data []byte, g *Grids) {
 	for i := 0; i < len(data); i++ {
 		switch data[i] {
