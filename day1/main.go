@@ -1,8 +1,11 @@
 package main
 
 import (
+	"fmt"
 	"log"
+	"maps"
 	"os"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -19,37 +22,14 @@ func main() {
 
 	// count number
 	counts := make(map[string]int)
-	for i := 0; i < len(body); i++ {
-		if body[i] == "" {
-			continue
-		}
-		counts[body[i]]++
-	}
-	log.Println("count counts:", len(counts))
+	getCounts(counts, body)
 
-	// 将 map 中的 key 保存到一个 slice
-	keys := make([]string, 0, len(counts))
-	for key := range counts {
-		keys = append(keys, key)
-	}
-	log.Println("count key:", len(keys))
+	keys := getSortedKeys(counts)
 
-	// 如何找出 map 中出现次数最多的 3 个数
-	sort.SliceStable(keys, func(i, j int) bool {
-		return counts[keys[i]] < counts[keys[j]]
-	})
+	result := getResult(keys)
 
-	log.Println(keys)
+	fmt.Println(result)
 
-	// result
-	var results []int
-	for i := 0; i < 3; i++ {
-		x, _ := strconv.Atoi(keys[i])
-		results = append(results, x)
-	}
-	log.Println("results:", results)
-	result := results[0] * results[1] * results[2]
-	log.Println("result:", result)
 }
 
 func ReadFile(filePath string) []string {
@@ -66,4 +46,39 @@ func ReadFile(filePath string) []string {
 	bodySplit := strings.Split(body, "\n")
 
 	return bodySplit
+}
+
+func getCounts(m map[string]int, body []string) {
+	for i := 0; i < len(body); i++ {
+		if body[i] == "" {
+			continue
+		}
+		m[body[i]]++
+	}
+}
+
+func getSortedKeys(m map[string]int) []string {
+	// 将 map 中的 key 保存到一个 slice
+	// keys := make([]string, 0, len(counts))
+	// for key := range counts {
+	// 	keys = append(keys, key)
+	// }
+	keys := slices.Collect(maps.Keys(m))
+
+	// 如何找出 map 中出现次数最多的 3 个数
+	sort.SliceStable(keys, func(i, j int) bool {
+		return m[keys[i]] < m[keys[j]]
+	})
+
+	return keys
+}
+
+func getResult(keys []string) int {
+	// result
+	var results []int
+	for i := 0; i < 3; i++ {
+		x, _ := strconv.Atoi(keys[i])
+		results = append(results, x)
+	}
+	return results[0] * results[1] * results[2]
 }
