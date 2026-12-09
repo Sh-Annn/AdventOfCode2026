@@ -17,54 +17,51 @@ var colorMap = map[rune]int{
 	'v': 6,
 }
 
+func changeColorStep(from, to rune) int {
+	if colorMap[from] < colorMap[to] {
+		return colorMap[to] - colorMap[from]
+	}
+	return 6 - colorMap[from] + colorMap[to]
+}
+
 func main() {
 	body := ReadFile("input")
 
+	// colorTotal:
+	// r:xxx o:xxx y:xxx ......
 	colorTatal := caculateColorTotal(body)
-	fmt.Printf("colorTotal:   ")
-	PrintMap(colorTatal)
 
-	activeColorNum := caculateActiveColors(colorTatal)
-	fmt.Printf("activeColorNum: %d\n", activeColorNum)
-
-	// 计算第一个颜色
-	key := make([]rune, 0, len(body))
-	for i := 0; i < len(body); i++ {
-		key = append(key, rune(body[i]))
+	// 取出 colorTatal 中的 key
+	colorStep := make(map[rune]int, len(colorTatal))
+	var colors []rune
+	for k, _ := range colorTatal {
+		colors = append(colors, k)
+		if colorMap[k] > colorMap['r'] {
+			colorStep[k] = colorMap[k] - colorMap['r']
+		} else {
+			colorStep[k] = 6 - colorMap['r'] + colorMap[k]
+		}
 	}
-	sort.SliceStable(key, func(i, j int) bool {
-		return colorMap[key[i]] < colorMap[key[j]]
+
+	// 顺序始终正确，但是每次更改颜色需要再次计算一下步骤
+	sort.Slice(colors, func(i, j int) bool {
+		return colorStep[colors[i]] > colorStep[colors[j]]
 	})
-	current := key[0]
-	fmt.Printf("firstColor: %s\n", string(current))
-	stepTotalv := 0
 
-	// 初始颜色 * 出现次数
-	// 查找下一个颜色和步长
-	// 增加步长并将初始颜色改为下一个颜色
-
-	// 怎么确定循环条件
-	// 统计有次数的颜色总数
-
-	for activeColorNum > 0 {
-		stepTotalv += caculateSteps(colorTatal[current])
-		colorTatal[current] = 0
-		activeColorNum = caculateActiveColors(colorTatal)
-		fmt.Printf("self stepTotalv: %d\n", stepTotalv)
-
-		next, nextStep := caculateColorNext(colorTatal, current)
-		stepTotalv += nextStep
-		fmt.Printf("with next stepTotalv: %d\n", stepTotalv)
-
-		current = next
-
-		// 减去不同颜色的过渡的那一次
-		colorTatal[current] -= 1
+	result := 0
+	// result2 += colorStep[colors[0]]
+	// colorTatal[colors[0]] -= 1
+	for i := 0; i < len(colorTatal); i++ {
+		// 计算完一个颜色
+		result += (colorTatal[colors[i]]) * 6
+		// 更新步长
+		if i+1 < len(colorTatal) {
+			result += changeColorStep(colors[i], colors[i+1])
+			colorTatal[colors[i+1]] -= 1
+		}
 
 	}
-
-	fmt.Println(stepTotalv)
-
+	fmt.Println(result)
 }
 
 func caculateColorTotal(body string) map[rune]int {
@@ -76,74 +73,6 @@ func caculateColorTotal(body string) map[rune]int {
 		colorTatal[v]++
 	}
 	return colorTatal
-}
-
-func caculateActiveColors(colorTotal map[rune]int) int {
-	var num int
-	for _, v := range colorTotal {
-		if v == 0 {
-			continue
-		}
-		num++
-	}
-	return num
-}
-
-func caculateColorNext(colorRemain map[rune]int, current rune) (rune, int) {
-	// colorRemain:
-	// 'r': 10   'o': 9 ...
-
-	// 计算当前颜色与其他颜色的距离, 最大值为 6，即自身
-	var currentColorStep = make(map[rune]int)
-	for k, _ := range colorRemain {
-		// 非当前颜色，并且颜色次数为空
-		if k == current || colorRemain[k] == 0 {
-			continue
-		}
-
-		// 计算当前颜色与剩余颜色的距离
-		step := caculateOneStep(colorMap[current], colorMap[k])
-		currentColorStep[k] = step
-	}
-
-	fmt.Printf("currentColorStep: ")
-	PrintMap(currentColorStep)
-
-	//
-	//for k := range colorRemain()
-	var maxColor rune
-	var maxColorStep int = 0
-	for k, v := range currentColorStep {
-		if k == current || colorRemain[k] == 0 {
-			continue
-		}
-		if v > maxColorStep {
-			maxColor = k
-			maxColorStep = v
-		}
-	}
-
-	fmt.Println(string(maxColor), maxColorStep)
-	return maxColor, maxColorStep
-}
-
-func caculateSteps(colorCount int) int {
-	return ColorNum * colorCount
-
-}
-
-func caculateOneStep(current, next int) int {
-	var stepCount = 0
-	if next > current {
-		// r o y g b v
-		//   C   N
-		stepCount = next - current
-	} else {
-		// r o y g b v
-		// N       C
-		stepCount = 6 - (current - next)
-	}
-	return stepCount
 }
 
 func ReadFile(filePath string) string {

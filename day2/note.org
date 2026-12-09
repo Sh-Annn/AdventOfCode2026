@@ -1,0 +1,28 @@
+问题: 计算步数，r o y g b v 依次循环
+
+part1
+按顺序依次执行指令，每一步只需要计算下一个字符与当前字符的差值。
+1. 定义一个 map ，用来存放字符的顺序，当读取一个字符时，直接 map['r'] 查顺序
+2. 计算到下一步需要的步数（^ 代表当前，* 代表下一步）
+   - current < next，直接 map[next] - map[current]
+     r o y g b v
+     ^ *
+   - current > next，6 - map[current] + map[next]
+     r o y g b v
+     *         ^
+3. 循环到结束
+
+（好像不需要map，数组就行，顺序读取字符，对应顺序就是 i % 6，如果你发现代码中没有使用 map 就说明已经改了）
+
+part2
+在剩余的步数里，优先计算更远的步数，以此类推
+举例:
+假设初始为 r ，那么字符按距离排序为 r:6 v:5 b:4 g:3 y:2 o:1 
+每次需要执行距离当前字符指令最远的字符指令
+r - rvbgyo
+v - vbgyor
+b - bgyorv
+g - gyorbv
+y - yorvgb
+o - orvbgy
+总的来说只要将指令按照 rvbgyo 排序，记录每个字符需要执行的次数即可。
