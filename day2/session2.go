@@ -8,7 +8,7 @@ import (
 )
 
 var ColorNum = 6
-var colorMap = map[rune]int{
+var ColorOrder = map[rune]int{
 	'r': 1,
 	'o': 2,
 	'y': 3,
@@ -18,77 +18,73 @@ var colorMap = map[rune]int{
 }
 
 func changeColorStep(from, to rune) int {
-	if colorMap[from] < colorMap[to] {
-		return colorMap[to] - colorMap[from]
+	if ColorOrder[from] < ColorOrder[to] {
+		return ColorOrder[to] - ColorOrder[from]
 	}
-	return 6 - colorMap[from] + colorMap[to]
+	return 6 - ColorOrder[from] + ColorOrder[to]
 }
 
 func main() {
 	body := ReadFile("input")
 
-	// colorTotal:
+	// eachColorCount:
 	// r:xxx o:xxx y:xxx ......
-	colorTatal := caculateColorTotal(body)
+	eachColorCounts := caculateEeahColorCount(body)
 
-	// 取出 colorTatal 中的 key
-	colorStep := make(map[rune]int, len(colorTatal))
+	// 取出 eachColorCounts 中的 key
+	eachColorDistance := make(map[rune]int, len(eachColorCounts))
 	var colors []rune
-	for k, _ := range colorTatal {
+	for k, _ := range eachColorCounts {
 		colors = append(colors, k)
-		if colorMap[k] > colorMap['r'] {
-			colorStep[k] = colorMap[k] - colorMap['r']
+		if ColorOrder[k] > ColorOrder['r'] {
+			eachColorDistance[k] = ColorOrder[k] - ColorOrder['r']
 		} else {
-			colorStep[k] = 6 - colorMap['r'] + colorMap[k]
+			eachColorDistance[k] = 6 - ColorOrder['r'] + ColorOrder[k]
 		}
 	}
 
-	// 顺序始终正确，但是每次更改颜色需要再次计算一下步骤
+	// 顺序始终正确，但是每次更改颜色需要再次计算一下不同颜色的距离
 	sort.Slice(colors, func(i, j int) bool {
-		return colorStep[colors[i]] > colorStep[colors[j]]
+		return eachColorDistance[colors[i]] > eachColorDistance[colors[j]]
 	})
 
 	result := 0
-	// result2 += colorStep[colors[0]]
-	// colorTatal[colors[0]] -= 1
-	for i := 0; i < len(colorTatal); i++ {
+	for i := 0; i < len(eachColorCounts); i++ {
 		// 计算完一个颜色
-		result += (colorTatal[colors[i]]) * 6
-		// 更新步长
-		if i+1 < len(colorTatal) {
+		result += (eachColorCounts[colors[i]]) * 6
+		// 更改颜色的一次命令的距离
+		if i+1 < len(eachColorCounts) {
 			result += changeColorStep(colors[i], colors[i+1])
-			colorTatal[colors[i+1]] -= 1
+			eachColorCounts[colors[i+1]] -= 1
 		}
 
 	}
 	fmt.Println(result)
 }
 
-func caculateColorTotal(body string) map[rune]int {
-	colorTatal := make(map[rune]int)
+func caculateEeahColorCount(body []byte) map[rune]int {
+	eachColorCounts := make(map[rune]int)
 	for _, v := range body {
-		if _, ok := colorMap[v]; !ok {
+		if _, ok := ColorOrder[rune(v)]; !ok {
 			continue
 		}
-		colorTatal[v]++
+		eachColorCounts[rune(v)]++
 	}
-	return colorTatal
+	return eachColorCounts
 }
 
-func ReadFile(filePath string) string {
-	fileName := os.Args[1]
-
+func ReadFile(filePath string) []byte {
 	// read file
-	readBuf, err := os.ReadFile(fileName)
+	readBuf, err := os.ReadFile(filePath)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	return string(readBuf)
+	return readBuf
 }
 
-func PrintMap(colorTotal map[rune]int) {
-	for k, v := range colorTotal {
+func PrintMap(eachColorCount map[rune]int) {
+	for k, v := range eachColorCount {
 		fmt.Printf("%s: %d  ", string(k), v)
 	}
 	fmt.Printf("\n")
